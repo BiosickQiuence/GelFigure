@@ -109,10 +109,10 @@ export async function cropExpandChecks(browser, base, root = ROOT, engine = 'chr
         };
       });
 
-      // Switch to Raw view and zoom out to see the full expandable canvas
+      // Switch to Raw view, let stage-switch rAF settle, then fit full expandable canvas
       await p.locator('[data-stage-view="raw"]').click();
+      await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
       await p.evaluate(() => { Editor.resize(); Editor.fitFull(); });
-      await p.waitForTimeout(80);
 
       const pre = await p.evaluate(() => ({
         bounds: Perspective.expandBounds?.(),

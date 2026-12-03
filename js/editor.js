@@ -610,6 +610,11 @@
             view.ox -= shift.dx * view.s;
             view.oy -= shift.dy * view.s;
           }
+          if (shift && shift.expanded) {
+            const c = S.crop, r = box.getBoundingClientRect();
+            const a = toScr(c.x, c.y), b = toScr(c.x + c.w, c.y + c.h);
+            if (r.width > 60 && r.height > 60 && (a.x < 24 || a.y < 24 || b.x > r.width - 24 || b.y > r.height - 24)) fitCrop();
+          }
         } catch (err) {
           S.crop = d.crop0;
           if (G.UI?.toast) G.UI.toast(err.message, 5000);
