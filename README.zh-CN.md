@@ -1,14 +1,14 @@
-# GelFigure v2.0.1
+# GelFigure v2.0.2
 
 **把 DNA 胶、蛋白胶整理成可编辑、可导出的实验图。支持本地编辑、AI 复核，以及从泳道校正到 Marker 标记的全自动处理。**
 
-[English](README.md) · [打开网页版](https://biosickqiuence.github.io/GelFigure/) · [下载完整离线 HTML](https://github.com/BiosickQiuence/GelFigure/releases/download/v2.0.1/GelFigure-v2.0.1.html) · [全部下载](https://github.com/BiosickQiuence/GelFigure/releases/tag/v2.0.1)
+[English](README.md) · [打开网页版](https://biosickqiuence.github.io/GelFigure/) · [下载完整离线 HTML](https://github.com/BiosickQiuence/GelFigure/releases/download/v2.0.2/GelFigure-v2.0.2.html) · [全部下载](https://github.com/BiosickQiuence/GelFigure/releases/tag/v2.0.2)
 
 > 不会编程也能用。普通整理、手动校正和导出不需要 API，也不需要安装 Python、Node.js 或其他软件。只有使用 AI 看图时，才需要准备自己的视觉 API。
 
 ## 先打开，再导入胶图
 
-1. 直接打开上面的网页版（HTTPS / GitHub Pages 支持安装为离线 PWA）；或者在 Release 中下载 **GelFigure-v2.0.1.html**，双击，用 Chrome、Edge、Firefox 或 Safari 打开。不要只另存仓库中的 `index.html`，它依赖旁边的其他文件。
+1. 直接打开上面的网页版（HTTPS / GitHub Pages 支持安装为离线 PWA）；或者在 Release 中下载 **GelFigure-v2.0.2.html**，双击，用 Chrome、Edge、Firefox 或 Safari 打开。不要只另存仓库中的 `index.html`，它依赖旁边的其他文件。
 2. 将胶图拖进窗口，或点“打开图片”。支持常见图片及 TIFF；多张曝光可一起导入再比较。
 3. 核对左侧“胶的类型”。本版按颜色规则判断：检测到可靠蓝色时按蛋白胶，黑白图按 DNA 胶；仍可手动切换。黑白蛋白胶应自行选择“蛋白胶”。
 4. 新图默认保留原色和原始明暗。需要灰度调整时再主动切换。已有项目恢复其保存的显示选择。
@@ -18,7 +18,7 @@
 ## 本版可以做什么
 
 - 成图优先工作台与牛津蓝界面：顶部分段切换「成图 / 原图」、四步互斥手风琴、全屏欢迎页与离线 AI 示例、以及 4 标签手机精简版。
-- 手动四点透视校正，适用于斜拍胶图；支持方向、旋转、裁切、泳道与逐条标注编辑。
+- 手动四点透视校正，适用于斜拍胶图；支持方向、旋转、裁切（AI 裁切与透视校正后仍可在原图视图直接向外扩框至原图范围）、泳道与逐条标注编辑。
 - 统一 AI 助手、4 步 API 配置向导、拖图即开始 AI 全自动、IndexedDB 结果缓存与右侧常驻待核对清单；AI Marker 与本地识别共用工作区且顺序配对不补造条带。
 - 科研效率增强：Excel TSV / CSV 样本表映射导入、历史泳道名自动补全、一键复制中英文投稿图注、历史项目搜索与日期分组、多图串行批量处理。
 - 顶栏常显导出前检查状态角标；支持撤销、仅版式模板、PNG / TIFF / SVG / 可编辑 PPTX，以及含原图、项目、记录和校验清单的审阅 ZIP。

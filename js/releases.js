@@ -1,6 +1,15 @@
 /* Short bilingual release summaries, newest first. Keep the first version equal to App.VERSION.
  * Detailed history lives in CHANGELOG.md; this small local catalogue also works in offline HTML. */
 window.GelFigureReleases = Object.freeze([
+  {version:'2.0.2',date:'2026-12-03',zh:[
+    '支持在 AI 裁切与透视校正后手动向外扩大裁切：原图编辑器自动以半透明遮罩显示裁切框外的校正原图，直接向外拖动红框即可从原始解码像素无损扩展范围。',
+    '外扩裁切时同步保留全部泳道、名称、AI 固定 Marker 坐标与各类标注并支持单步撤销；兼容 RGB 彩图、斜拍梯形越边扩展、翻转/90° 转向及微调角度，可完整保存/重开 .gelfig 项目。',
+    '右侧待核对清单「扩大裁切」按钮与离线「四点透视校正」同步支持向外扩展到完整原图范围。'
+  ],en:[
+    'Allow outward crop expansion after AI cropping and perspective rectification: the Raw editor displays surrounding rectified source pixels outside the red frame so dragging handles outward expands directly from original decoded pixels.',
+    'Preserves all lanes, names, fixed AI marker coordinates, and annotations with one-step undo across RGB, tilted trapezoids extending past a border, D4 orientations, fine deskew rotation, and .gelfig project round-trips.',
+    'Review Checklist “Expand crop” and manual four-point perspective correction also expand outward into the full source image.'
+  ]},
   {version:'2.0.1',date:'2026-11-24',zh:[
     '新增多套 API 密钥配置管理：支持在设置中心新建、命名、另存、一键切换与删除多组服务商/模型/密钥配置，自动兼容迁移 v2.0.0 已有配置。',
     '按配置分别控制是否在本浏览器记住密钥，列表脱敏展示并新增“清除全部本地密钥”；按目标域名记忆隐私同意状态，切换已授权配置无需重复确认。',

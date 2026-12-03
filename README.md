@@ -1,14 +1,14 @@
-# GelFigure v2.0.1
+# GelFigure v2.0.2
 
 **Prepare editable DNA/protein gel figures in your browser, with local editing, AI-assisted review and automatic lane correction and marker labelling.**
 
-[简体中文完整教程](README.zh-CN.md) · [Open the web app](https://biosickqiuence.github.io/GelFigure/) · [Download the complete offline HTML](https://github.com/BiosickQiuence/GelFigure/releases/download/v2.0.1/GelFigure-v2.0.1.html) · [Release downloads](https://github.com/BiosickQiuence/GelFigure/releases/tag/v2.0.1)
+[简体中文完整教程](README.zh-CN.md) · [Open the web app](https://biosickqiuence.github.io/GelFigure/) · [Download the complete offline HTML](https://github.com/BiosickQiuence/GelFigure/releases/download/v2.0.2/GelFigure-v2.0.2.html) · [Release downloads](https://github.com/BiosickQiuence/GelFigure/releases/tag/v2.0.2)
 
 > No programming is required. Local editing, manual correction and exports need no API account, Python or Node.js. A vision API is needed only if you choose AI recognition.
 
 ## Open a gel and prepare a figure
 
-1. Open the web app (installable as an offline PWA on HTTPS / GitHub Pages), or download **GelFigure-v2.0.1.html** from Releases and double-click it in Chrome, Edge, Firefox or Safari. Do not download only the repository’s `index.html`: that file depends on neighbouring folders.
+1. Open the web app (installable as an offline PWA on HTTPS / GitHub Pages), or download **GelFigure-v2.0.2.html** from Releases and double-click it in Chrome, Edge, Firefox or Safari. Do not download only the repository’s `index.html`: that file depends on neighbouring folders.
 2. Drop a gel image into the window or select Open image. Common images and TIFF are supported; multiple exposures can be imported together.
 3. Check Gel type. This release follows a colour rule: sufficient blue selects protein; monochrome selects DNA. Manual selection remains available, so choose protein yourself for a monochrome protein gel.
 4. New imports retain original colours and tones. Select Grayscale explicitly if adjustments are needed; saved projects retain their saved appearance.
@@ -18,7 +18,7 @@
 ## Features
 
 - Figure-First Oxford Blue workspace with 4-step accordion, live stage switcher (`Figure / Raw image`), full-screen Welcome Page with offline AI Demo, and Mobile Lite layout.
-- Manual four-corner perspective correction, orientation, rotation, crop and lane/annotation editing.
+- Manual four-corner perspective correction, orientation, rotation, crop (including outward crop expansion back into the original photo after AI cropping/perspective) and lane/annotation editing.
 - Unified AI Assistant, 4-step API Setup Wizard, drop-to-start AI Auto-Flow, IndexedDB result caching, persistent Review Checklist (`#8B6CF0` pins), and editable proposals with explicit adoption.
 - One top-of-workspace Marker model choice shared by local and AI recognition; sequential top-to-bottom / largest-to-smallest size pairing without invented bands.
 - Productivity tools: RFC-4180 CSV / Excel TSV Sample Table import, historical lane-name autocomplete, one-click Copy Figure Legend, searchable & date-grouped project history, and sequential multi-gel batch queue.

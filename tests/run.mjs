@@ -21,6 +21,7 @@ import { colourChecks } from './colour.mjs';
 import { colourMarkerChecks } from './colour-marker.mjs';
 import { historyChecks } from './history.mjs';
 import { perspectiveChecks } from './perspective.mjs';
+import { cropExpandChecks } from './crop-expand.mjs';
 import { aiMarkerChecks } from './ai-marker.mjs';
 import { aiProfileChecks } from './ai-profiles.mjs';
 import { autoFlowChecks } from './auto-flow.mjs';
@@ -157,6 +158,8 @@ async function runIn(name, base) {
     if (ladderCache.some(r => r[0] === 'FAIL')) out.ok = false;
     const perspective = await perspectiveChecks(browser, base, ROOT, name);
     out.results.push(...perspective); if (perspective.some(r => r[0] === 'FAIL')) out.ok = false;
+    const cropExpand = await cropExpandChecks(browser, base, ROOT, name);
+    out.results.push(...cropExpand); if (cropExpand.some(r => r[0] === 'FAIL')) out.ok = false;
     const aiMarker=await aiMarkerChecks(browser,base,ROOT,name);out.results.push(...aiMarker);if(aiMarker.some(r=>r[0]==='FAIL'))out.ok=false;
     const aiProfiles=await aiProfileChecks(browser,base,ROOT,name);out.results.push(...aiProfiles);if(aiProfiles.some(r=>r[0]==='FAIL'))out.ok=false;
     const automatic=await autoFlowChecks(browser,base+'/index.html?lang=en',name);out.results.push(...automatic);if(automatic.some(r=>r[0]==='FAIL'))out.ok=false;

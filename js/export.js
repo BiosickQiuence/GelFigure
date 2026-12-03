@@ -264,7 +264,11 @@
       rotationDeg: S.rotation, autoRotationDeg: A.autoRotation, orientation: S.orient || null,
       aiLayoutRecognition: S.gelAIBeta || undefined,
       perspectiveCorrection: S.perspective ? { sourceCorners: S.perspective.points, outputWidth: S.perspective.w, outputHeight: S.perspective.h,
-        originalWidth: A.rawSrc.w, originalHeight: A.rawSrc.h, interpolation: 'bilinear', note: 'Projective rectification; pixels outside the selected quadrilateral are excluded. Original file retained.' } : null,
+        originalWidth: A.rawSrc.w, originalHeight: A.rawSrc.h, interpolation: 'bilinear',
+        ...(S.perspective.allowOutside ? { extendedOutsideSourceBounds: true } : {}),
+        note: S.perspective.allowOutside
+          ? 'Projective rectification extended outward during manual crop adjustment; out-of-frame pixels use edge clamping. Original file retained.'
+          : 'Projective rectification; pixels outside the selected quadrilateral are excluded. Original file retained.' } : null,
       crop: S.crop, figureWells: r ? [r[0] + 1, r[1] + 1] : null,
       display: A.displayInfo(),
       levels: Object.assign({ note: A.isOriginal(S) ? 'original source appearance; grayscale adjustments are not applied' : 'linear whole-image stretch; values are fractions of full scale' }, A.displayLevels(S)),

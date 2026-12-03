@@ -91,7 +91,13 @@
               label: L('扩大裁切', 'Expand crop'),
               run: () => {
                 const imgW = A.ensureRot ? A.ensureRot().w : crop.x + crop.w + 20;
-                S.crop.w = Math.min(imgW - S.crop.x, S.crop.w + Math.round(avgGap * 0.35));
+                const wantW = S.crop.w + Math.round(avgGap * 0.35);
+                if (S.perspective && S.crop.x + wantW > imgW && win.Perspective?.expandToCrop) {
+                  win.Perspective.expandToCrop({ x: S.crop.x, y: S.crop.y, w: wantW, h: S.crop.h });
+                } else {
+                  S.crop.w = Math.min(imgW - S.crop.x, wantW);
+                }
+                if (A.updateSaturation) A.updateSaturation();
                 A.commit();
                 confirmItem(id);
               }

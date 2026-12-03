@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## [2.0.2] - 2026-12-03
+
+### 中文
+
+- **AI 裁切与透视校正后支持手动向外扩框**：在「原图（调泳道 / 裁切）」视图自动以半透明遮罩与原图边界虚线展示裁切框外的校正原图（「全图」可查看完整原图）；直接向外拖动红框任意边/角或 `Shift` 拖框即可从原始解码像素（`App.rawSrc`）直接重采样扩展透视区域，不产生二次光栅插值累积。
+- **完整保留坐标、标注与几何兼容性**：外扩时按精确偏移同步更新泳道线、泳道名、AI 固定 Marker 条带坐标（含未定位 `null` 项）、目标箭头、区域框、括号与自由文本框，单步可撤销/重做；兼容斜拍梯形单侧越界扩展（`allowOutside`，并在处理日志中明示）、RGB 彩图、翻转/90° 转向（D4）、微调旋转以及 `.gelfig` 项目保存与重开；外扩拖拽越过原边缘时不再被泳道磁吸拉回。
+- **待核对清单与四点透视同步支持外扩**：右侧待核对清单「扩大裁切」按钮与「四点透视校正」角点拖动在 AI 裁切后同样可向外扩展到原始整图范围，并新增三引擎（Chromium / Firefox / WebKit）回归测试。
+
+### English
+
+- **Outward Manual Crop Expansion After AI Cropping / Perspective**: the `Raw image (lanes / crop)` view now displays surrounding rectified pixels from the original image outside the red crop box (with subtle source-frame boundary and full-image `Full` zoom). Dragging any crop handle/edge (or `Shift`-dragging the frame) outward resamples directly from untouched decoded source pixels (`App.rawSrc`) without raster-on-raster accumulation.
+- **Full Annotation Preservation & Geometry Compatibility**: shifts lanes, lane names, fixed AI marker coordinates (preserving `null` unassigned entries), arrows, boxes, brackets, and free notes accurately with single-step undo/redo; supports tilted trapezoids expanding past one source edge (`allowOutside`, disclosed in processing logs), RGB colour gels, D4 orientations, fine deskew rotation, and `.gelfig` project save/reopen; disables lane-gap snap when dragging past frame edges outward.
+- **Review Checklist & Four-Point Perspective Support**: Review Checklist “Expand crop” and manual four-point perspective corner dragging can now expand outward beyond the prior AI crop, backed by new three-engine regression coverage.
+
 ## [2.0.1] - 2026-11-24
 
 ### 中文

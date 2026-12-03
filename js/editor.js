@@ -34,8 +34,19 @@
     view.oy = reserveTop + (height - rect.h * view.s) / 2 - rect.y * view.s;
     draw();
   }
-  function fitFull() { if (App.src) { const r = App.ensureRot(); fit({ x: 0, y: 0, w: r.w, h: r.h }); } }
-  function fitCrop() { if (App.S) { const c = App.S.crop, m = Math.max(c.w, c.h) * 0.08; fit({ x: c.x - m, y: c.y - m * 2, w: c.w + 2 * m, h: c.h + 3 * m }); } }
+  function fitFull() {
+    if (!App.src) return;
+    const r = App.ensureRot(), b = G.Perspective?.expandBounds?.();
+    if (b && b.hasOutside) fit({ x: b.minX, y: b.minY, w: b.w, h: b.h });
+    else fit({ x: 0, y: 0, w: r.w, h: r.h });
+  }
+  function fitCrop() {
+    if (!App.S) return;
+    const c = App.S.crop, b = G.Perspective?.expandBounds?.();
+    const frac = b && b.hasOutside ? 0.14 : 0.08;
+    const m = Math.max(c.w, c.h) * frac;
+    fit({ x: c.x - m, y: c.y - m * 2, w: c.w + 2 * m, h: c.h + 3 * m });
+  }
   function fitMarker(lane,reserve,top,bottom) { if(App.S?.lanes[lane]){const c=App.S.crop,w=Math.max(40,(App.S.lanePitch||40)*1.8);fit({x:App.S.lanes[lane].x-w/2,y:c.y,w,h:c.h},reserve,top,bottom);} }
 
   function roundRect(c, x, y, w, h, r) {
@@ -51,26 +62,48 @@
     if (!App.S) return;
     App.renderFull();
     const S = App.S, rot = App.rot;
+    const bg = G.Perspective?.backdrop?.();
     ctx.imageSmoothingEnabled = view.s < 2;
     ctx.save();
     ctx.translate(view.ox, view.oy); ctx.scale(view.s, view.s);
+    if (bg) ctx.drawImage(bg.canvas, bg.x, bg.y, bg.w, bg.h);
     ctx.drawImage(App.fullCanvas, 0, 0);
     if (document.getElementById('showSat').checked && !App.isColour()) ctx.drawImage(App.getSatCanvas(), 0, 0);
     ctx.restore();
 
     if (G.Perspective?.draw(ctx, toScr)) return;
 
-    const c = S.crop, a = toScr(c.x, c.y), b = toScr(c.x + c.w, c.y + c.h);
-    // dim outside the crop
+    const c = (drag && drag.previewCrop) || S.crop, a = toScr(c.x, c.y), b = toScr(c.x + c.w, c.y + c.h);
+    // dim outside the crop (including the surrounding original image when perspective is active)
     const ia = toScr(0, 0), ib = toScr(rot.w, rot.h);
+    const ba = bg ? toScr(bg.x, bg.y) : ia, bb = bg ? toScr(bg.x + bg.w, bg.y + bg.h) : ib;
+    ctx.save();
     ctx.fillStyle = 'rgba(18,24,32,0.5)';
-    ctx.beginPath(); ctx.rect(ia.x, ia.y, ib.x - ia.x, ib.y - ia.y); ctx.rect(a.x, b.y, b.x - a.x, a.y - b.y); ctx.fill('evenodd');
+    if (bg && bg.bounds.photoPoly.length >= 3) {
+      ctx.beginPath();
+      bg.bounds.photoPoly.forEach((pt, i) => { const sp = toScr(pt.x, pt.y); if (i) ctx.lineTo(sp.x, sp.y); else ctx.moveTo(sp.x, sp.y); });
+      ctx.closePath();
+      ctx.clip();
+      ctx.beginPath(); ctx.rect(ba.x, ba.y, bb.x - ba.x, bb.y - ba.y); ctx.rect(a.x, b.y, b.x - a.x, a.y - b.y);
+      ctx.fill('evenodd');
+    } else {
+      ctx.beginPath(); ctx.rect(ia.x, ia.y, ib.x - ia.x, ib.y - ia.y); ctx.rect(a.x, b.y, b.x - a.x, a.y - b.y);
+      ctx.fill('evenodd');
+    }
+    ctx.restore();
+    if (bg && bg.bounds.photoPoly.length >= 3) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148,163,184,0.55)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      bg.bounds.photoPoly.forEach((pt, i) => { const sp = toScr(pt.x, pt.y); if (i) ctx.lineTo(sp.x, sp.y); else ctx.moveTo(sp.x, sp.y); });
+      ctx.closePath(); ctx.stroke(); ctx.restore();
+    }
 
     // straightening grid: horizontal/vertical reference lines to judge wells and bands by eye
     if (gridOn) {
-      const step = Math.max(24, Math.min(80, (ib.x - ia.x) / 16));
+      const step = Math.max(24, Math.min(80, (bb.x - ba.x) / 16));
       ctx.save();
-      ctx.beginPath(); ctx.rect(ia.x, ia.y, ib.x - ia.x, ib.y - ia.y); ctx.clip();
+      ctx.beginPath(); ctx.rect(ba.x, ba.y, bb.x - ba.x, bb.y - ba.y); ctx.clip();
       ctx.strokeStyle = 'rgba(0,200,255,.45)'; ctx.lineWidth = 1; ctx.setLineDash([]);
       ctx.beginPath();
       for (let y = a.y % step; y < h; y += step) { ctx.moveTo(0, Math.round(y) + 0.5); ctx.lineTo(w, Math.round(y) + 0.5); }
@@ -233,7 +266,7 @@
   function trunc(s, n) { return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
   function handles() {
-    const c = App.S.crop, mx = c.x + c.w / 2, my = c.y + c.h / 2;
+    const c = (drag && drag.previewCrop) || App.S.crop, mx = c.x + c.w / 2, my = c.y + c.h / 2;
     return [[c.x, c.y, 'nw'], [mx, c.y, 'n'], [c.x + c.w, c.y, 'ne'], [c.x + c.w, my, 'e'], [c.x + c.w, c.y + c.h, 'se'], [mx, c.y + c.h, 's'], [c.x, c.y + c.h, 'sw'], [c.x, my, 'w']];
   }
 
@@ -473,7 +506,14 @@
     if (!drag.moved) return;
     const S = App.S, h = drag.h, rot = App.rot;
     if (h.type === 'pan' || h.type === 'inside') { view.ox = drag.view0.ox + (sx - drag.sx); view.oy = drag.view0.oy + (sy - drag.sy); draw(); return; }
-    if (h.type === 'perspective') { if (G.Perspective.points) G.Perspective.points[h.i] = { x: E_clamp(p.x, 0, rot.w - 1), y: E_clamp(p.y, 0, rot.h - 1) }; draw(); return; }
+    if (h.type === 'perspective') {
+      if (G.Perspective.points) {
+        G.Perspective.points[h.i] = G.Perspective.clampInputPoint
+          ? G.Perspective.clampInputPoint(p)
+          : { x: E_clamp(p.x, 0, rot.w - 1), y: E_clamp(p.y, 0, rot.h - 1) };
+      }
+      draw(); return;
+    }
     if (h.type === 'draw') { const c = S.crop; drag.cur = { x: E_clamp(p.x, c.x, c.x + c.w), y: E_clamp(p.y, c.y, c.y + c.h) }; draw(); return; }
     if (h.type === 'boxmove') { const o = drag.orig, q = S.boxes[h.i]; q.x = E_clamp(o.x + dx, 0, rot.w - o.w); q.y = E_clamp(o.y + dy, 0, rot.h - o.h); draw(); App.refresh(); return; }
     if (h.type === 'boxsize') { const o = drag.orig, q = S.boxes[h.i]; q.w = Math.max(4, Math.min(rot.w - o.x, o.w + dx)); q.h = Math.max(4, Math.min(rot.h - o.y, o.h + dy)); draw(); App.refresh(); return; }
@@ -482,19 +522,31 @@
     if (h.type === 'notemove') { const o = drag.orig, q = S.notes[h.i]; q.x = E_clamp(o.x + dx, 0, rot.w); q.y = E_clamp(o.y + dy, 0, rot.h); draw(); App.refresh(); return; }
     if (h.type === 'crop' || h.type === 'cropmove') {
       const c0 = drag.crop0;
+      const eb = G.Perspective?.expandBounds?.();
+      const minX = eb && eb.hasOutside ? eb.minX : 0;
+      const minY = eb && eb.hasOutside ? eb.minY : 0;
+      const maxX = eb && eb.hasOutside ? eb.maxX : rot.w;
+      const maxY = eb && eb.hasOutside ? eb.maxY : rot.h;
       let x0 = c0.x, y0 = c0.y, x1 = c0.x + c0.w, y1 = c0.y + c0.h;
       if (h.type === 'cropmove') {
-        const mdx = E_clamp(dx, -x0, rot.w - x1), mdy = E_clamp(dy, -y0, rot.h - y1);
+        const mdx = E_clamp(dx, minX - x0, maxX - x1), mdy = E_clamp(dy, minY - y0, maxY - y1);
         x0 += mdx; x1 += mdx; y0 += mdy; y1 += mdy;
       } else {
-        // left/right edges snap to the gap between lanes (Alt = free)
-        const sn = v => (e.altKey ? v : App.snapCropX(v));
-        if (h.k.includes('w')) x0 = Math.min(x1 - 10, Math.max(0, sn(c0.x + dx)));
-        if (h.k.includes('e')) x1 = Math.max(x0 + 10, Math.min(rot.w, sn(c0.x + c0.w + dx)));
-        if (h.k.includes('n')) y0 = Math.min(y1 - 10, Math.max(0, c0.y + dy));
-        if (h.k.includes('s')) y1 = Math.max(y0 + 10, Math.min(rot.h, c0.y + c0.h + dy));
+        // left/right edges snap to the gap between lanes inside the current frame (Alt = free)
+        const sn = v => (e.altKey || v < 0 || v > rot.w ? v : App.snapCropX(v));
+        if (h.k.includes('w')) x0 = Math.min(x1 - 10, Math.max(minX, sn(c0.x + dx)));
+        if (h.k.includes('e')) x1 = Math.max(x0 + 10, Math.min(maxX, sn(c0.x + c0.w + dx)));
+        if (h.k.includes('n')) y0 = Math.min(y1 - 10, Math.max(minY, c0.y + dy));
+        if (h.k.includes('s')) y1 = Math.max(y0 + 10, Math.min(maxY, c0.y + c0.h + dy));
       }
-      S.crop = { x: Math.round(x0), y: Math.round(y0), w: Math.round(x1 - x0), h: Math.round(y1 - y0) };
+      const next = { x: Math.round(x0), y: Math.round(y0), w: Math.round(x1 - x0), h: Math.round(y1 - y0) };
+      if (next.x < 0 || next.y < 0 || next.x + next.w > rot.w || next.y + next.h > rot.h) {
+        drag.previewCrop = next;
+        draw();
+        return;
+      }
+      drag.previewCrop = null;
+      S.crop = next;
     } else if (h.type === 'lane') {
       App.dragLane(h.i, drag.x0 + dx, drag.grid0, e.altKey);
     } else if (h.type === 'band') {
@@ -550,7 +602,25 @@
       return;
     }
     lastTap=null;
-    if (d.h.type === 'crop' || d.h.type === 'cropmove') { App.updateSaturation(); if (App.afterRangeChange) App.afterRangeChange(); }
+    if (d.h.type === 'crop' || d.h.type === 'cropmove') {
+      if (d.previewCrop && G.Perspective?.expandToCrop) {
+        try {
+          const shift = G.Perspective.expandToCrop(d.previewCrop);
+          if (shift && (shift.dx || shift.dy)) {
+            view.ox -= shift.dx * view.s;
+            view.oy -= shift.dy * view.s;
+          }
+        } catch (err) {
+          S.crop = d.crop0;
+          if (G.UI?.toast) G.UI.toast(err.message, 5000);
+          draw(); App.refresh();
+          cv.style.cursor = cursorFor(hover);
+          return;
+        }
+      }
+      App.updateSaturation();
+      if (App.afterRangeChange) App.afterRangeChange();
+    }
     if (d.h.type === 'lane') { const moved = S.lanes[d.h.i]; App.sortLanesIfNeeded(); App.selLane = S.lanes.indexOf(moved); }
     if (d.h.type === 'band') { const m=S.markers[d.h.m];m.userAssigned=true;App.matchMarkers(false,[m]); }
     if (d.h.type !== 'pan' && d.h.type !== 'inside') App.commit();
