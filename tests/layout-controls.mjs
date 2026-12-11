@@ -146,6 +146,32 @@ export async function layoutControlChecks(browser,base,root,engine){
       }
       assert.deepEqual(errors,[]);
     });
+    await check('an existing lab default preserves the manual lane angle on the next image',async()=>{
+      await p.setViewportSize({width:1440,height:960});
+      await setAngle(37);
+      await p.locator('#btnTplMenu').click();
+      await p.locator('#btnLabDefault').click();
+      const preset=await p.evaluate(()=>App.prefs().stylePreset);
+      assert.equal(preset.style.labelAngle,'37');
+
+      const dialogs=[];
+      const dismiss=async dialog=>{dialogs.push(dialog.message());await dialog.dismiss();};
+      p.on('dialog',dismiss);
+      try{
+        await p.goto(base+'/index.html?demo=protein&lang=en');
+        await p.waitForFunction(()=>document.title.startsWith('READY '),null,{timeout:120000});
+        assert.deepEqual(dialogs,[]);
+        assert.equal(await p.evaluate(()=>App.S.file.name),'demo_protein_gel.tif');
+        assert.equal(await p.evaluate(()=>UI.lastFig()?.angle),37);
+        await p.evaluate(preset=>{
+          const checkAngle=value=>App.checkStyleTemplate({...preset,style:{...preset.style,labelAngle:value}});
+          if(checkAngle(37).labelAngle!=='37')throw new Error('Legacy numeric angle did not round-trip');
+        },preset);
+        await assert.rejects(p.evaluate(preset=>App.checkStyleTemplate({
+          ...preset,style:{...preset.style,labelAngle:'91'}
+        }),preset),/unsupported fields or values/);
+      }finally{p.off('dialog',dismiss);}
+    });
   }finally{await c.close();}
   await check('offline HTML offers manual angles with the same automatic default',async()=>{
     const c=await browser.newContext({offline:true});try{const p=await c.newPage();await p.goto(pathToFileURL(path.join(root,'dist/GelFigure.html')).href+'?demo=1&lang=en');await p.waitForFunction(()=>document.title.startsWith('READY '),null,{timeout:120000});

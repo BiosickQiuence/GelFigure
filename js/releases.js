@@ -1,6 +1,13 @@
 /* Short bilingual release summaries, newest first. Keep the first version equal to App.VERSION.
  * Detailed history lives in CHANGELOG.md; this small local catalogue also works in offline HTML. */
 window.GelFigureReleases = Object.freeze([
+  {version:'2.0.3',date:'2026-12-11',zh:[
+    '修复手动设置泳道名角度后，实验室默认版式和导出的版式模板在读取时被拒绝的问题。已保存的模板可直接沿用。',
+    '向外扩框接近原图视口边缘时，自动调整视野以显示整个裁切框。'
+  ],en:[
+    'Fix lab defaults and exported appearance templates being rejected on load after setting a manual lane-name angle. Existing templates can be reused.',
+    'Reframe the raw image view when outward crop expansion approaches the viewport edge, keeping the entire crop box visible.'
+  ]},
   {version:'2.0.2',date:'2026-12-03',zh:[
     '支持在 AI 裁切与透视校正后手动向外扩大裁切：原图编辑器自动以半透明遮罩显示裁切框外的校正原图，直接向外拖动红框即可从原始解码像素无损扩展范围。',
     '外扩裁切时同步保留全部泳道、名称、AI 固定 Marker 坐标与各类标注并支持单步撤销；兼容 RGB 彩图、斜拍梯形越边扩展、翻转/90° 转向及微调角度，可完整保存/重开 .gelfig 项目。',

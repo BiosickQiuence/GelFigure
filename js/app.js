@@ -60,7 +60,7 @@
   App.defaultStyle = defaultStyle;
   App.onDropFile = null;   // set by the UI layer
 
-  App.VERSION = '2.0.2';
+  App.VERSION = '2.0.3';
   App.isDemo = false;
   App.prefs = prefs;
   App.setPref = function (k, v) { const p = prefs(); p[k] = v; G.PrefStorage.setItem(PREF_KEY, JSON.stringify(p)); };
@@ -1546,7 +1546,7 @@
     raf = requestAnimationFrame(() => { raf = 0; App.emit('refresh'); });
   };
 
-  App.BUILD = 'v2.0.2';
+  App.BUILD = 'v2.0.3';
   App.snapshot = function () { return JSON.stringify(App.S); };
   App.commit = function () {
     if (!App.S) return;
@@ -1594,7 +1594,17 @@
     if (!t || t.gelfigStyle!==1 || !t.style || typeof t.style!=='object' || Array.isArray(t.style) || !['none','inline','heading'].includes(t.unitMode) || !['gray','colour'].includes(t.displayMode))
       throw new Error(L('不是有效的版式模板','Invalid appearance template'));
     const defaults=defaultStyle();
-    if(Object.keys(t.style).some(k=>k==='panelLetter'||!Object.hasOwn(defaults,k)||!(k==='labelAngle'?(t.style[k]==='auto'||Number.isFinite(t.style[k])&&t.style[k]>=0&&t.style[k]<=90):defaults[k]===null?(t.style[k]===null||Number.isFinite(t.style[k])&&t.style[k]>=4&&t.style[k]<=24):typeof t.style[k]===typeof defaults[k]&&(typeof t.style[k]!=='number'||Number.isFinite(t.style[k])))))
+    const validStyle = Object.entries(t.style).every(([key, value]) => {
+      if (key === 'panelLetter' || !Object.hasOwn(defaults, key)) return false;
+      if (key === 'labelAngle') {
+        // The editor saves canonical angle strings; older templates can also use numbers.
+        return G.Render.labelAngle(value) === value || (Number.isFinite(value) && value >= 0 && value <= 90);
+      }
+      const defaultValue = defaults[key];
+      if (defaultValue === null) return value === null || (Number.isFinite(value) && value >= 4 && value <= 24);
+      return typeof value === typeof defaultValue && (typeof value !== 'number' || Number.isFinite(value));
+    });
+    if (!validStyle)
       throw new Error(L('版式模板包含不支持的字段或数值','Appearance template contains unsupported fields or values'));
     const style=normalStyle(t.style);
     if (![300,600,1200].includes(style.dpi) || !Number.isFinite(style.fontPt) || style.fontPt<4 || style.fontPt>24 || !Number.isFinite(style.lineWidthPt) || style.lineWidthPt<=0 || !Number.isFinite(style.gelWidthMm) || style.gelWidthMm<=0 || style.gelWidthMm>180)

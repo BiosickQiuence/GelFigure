@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## [2.0.3] - 2026-12-11
+
+### 中文
+
+- 修复手动设置泳道名角度后，实验室默认版式和导出的版式模板在读取时被拒绝的问题。已保存的模板可直接沿用。
+- 向外扩框接近原图视口边缘时，自动调整视野以显示整个裁切框。
+
+### English
+
+- Fix lab defaults and exported appearance templates being rejected on load after setting a manual lane-name angle. Existing templates can be reused.
+- Reframe the raw image view when outward crop expansion approaches the viewport edge, keeping the entire crop box visible.
+
 ## [2.0.2] - 2026-12-03
 
 ### 中文
